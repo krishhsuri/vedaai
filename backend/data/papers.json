@@ -1,0 +1,159 @@
+[
+  {
+    "_id": "paper-physics-final",
+    "assignmentId": "assign-physics-final",
+    "school": "Delhi Public School, Sector-4, Bokaro",
+    "subject": "Physics",
+    "className": "10th",
+    "timeAllowed": "2 hours",
+    "totalMarks": 24,
+    "sections": [
+      {
+        "title": "Section A",
+        "instruction": "All questions are compulsory. Choose the correct option. Each question carries 1 mark.",
+        "questionType": "Multiple Choice Questions",
+        "questions": [
+          {
+            "number": 1,
+            "text": "Which of the following materials is a good conductor of electricity?\n(a) Rubber\n(b) Copper\n(c) Glass\n(d) Plastic",
+            "difficulty": "Easy",
+            "marks": 1,
+            "answer": "(b) Copper. Copper has a high concentration of free electrons which allows current to flow easily."
+          },
+          {
+            "number": 2,
+            "text": "What is the SI unit of electrical resistance?\n(a) Ampere\n(b) Volt\n(c) Ohm\n(d) Watt",
+            "difficulty": "Easy",
+            "marks": 1,
+            "answer": "(c) Ohm. Electrical resistance is measured in Ohms (Ω) according to Ohm's Law."
+          },
+          {
+            "number": 3,
+            "text": "According to Ohm's law, if the voltage across a conductor is doubled, what happens to the current?\n(a) It remains the same\n(b) It is halved\n(c) It is doubled\n(d) It increases fourfold",
+            "difficulty": "Moderate",
+            "marks": 1,
+            "answer": "(c) It is doubled. Ohm's Law states V = IR, meaning current (I) is directly proportional to voltage (V) when resistance (R) is constant."
+          },
+          {
+            "number": 4,
+            "text": "Which device is used to measure electric current in a circuit?\n(a) Voltmeter\n(b) Ammeter\n(c) Galvanometer\n(d) Rheostat",
+            "difficulty": "Easy",
+            "marks": 1,
+            "answer": "(b) Ammeter. An ammeter is connected in series to measure the current passing through a branch."
+          },
+          {
+            "number": 5,
+            "text": "An electric bulb connected to a 220V source draws a current of 0.5A. What is the power of the bulb?\n(a) 110 W\n(b) 55 W\n(c) 220 W\n(d) 440 W",
+            "difficulty": "Moderate",
+            "marks": 1,
+            "answer": "(a) 110 W. Power P = V * I = 220V * 0.5A = 110W."
+          }
+        ]
+      },
+      {
+        "title": "Section B",
+        "instruction": "Answer the following questions in 30-50 words. Each question carries 3 marks.",
+        "questionType": "Short Answer Questions",
+        "questions": [
+          {
+            "number": 6,
+            "text": "Explain the difference between series and parallel combinations of resistors. Write the expressions for equivalent resistance in both cases.",
+            "difficulty": "Moderate",
+            "marks": 3,
+            "answer": "In a series combination, resistors are connected end-to-end so that the same current flows through all. The equivalent resistance is Rs = R1 + R2 + R3. In a parallel combination, resistors are connected across common points, meaning voltage is the same. The equivalent resistance is 1/Rp = 1/R1 + 1/R2 + 1/R3."
+          },
+          {
+            "number": 7,
+            "text": "Define heating effect of electric current. Mention two practical applications of Joule heating in daily life.",
+            "difficulty": "Easy",
+            "marks": 3,
+            "answer": "When an electric current passes through a high-resistance wire, heat is generated due to the collisions between flowing electrons and ions of the conductor. This is Joule heating (H = I²Rt). Practical applications include: (1) Electric Iron, (2) Electric Toaster / Room Heater."
+          },
+          {
+            "number": 8,
+            "text": "A wire of resistance R is cut into five equal parts. These parts are then connected in parallel. If the equivalent resistance of this combination is R', calculate the ratio R/R'.",
+            "difficulty": "Hard",
+            "marks": 3,
+            "answer": "When cut into 5 equal parts, each part has resistance r = R/5. In parallel connection: 1/R' = 1/r + 1/r + 1/r + 1/r + 1/r = 5/r = 5/(R/5) = 25/R. Therefore, R' = R/25. Thus, the ratio R/R' = 25."
+          }
+        ]
+      },
+      {
+        "title": "Section C",
+        "instruction": "Answer the following questions in 80-120 words. Show all calculations clearly. Each question carries 5 marks.",
+        "questionType": "Long Answer Questions",
+        "questions": [
+          {
+            "number": 9,
+            "text": "What is electromagnetic induction? State Faraday's laws of electromagnetic induction and Fleming's Right-Hand Rule.",
+            "difficulty": "Moderate",
+            "marks": 5,
+            "answer": "Electromagnetic induction is the phenomenon of generating an electric current in a conductor by changing the magnetic flux linked with it. Faraday's laws: (1) An electromotive force (emf) is induced whenever magnetic flux changes. (2) The magnitude of induced emf is proportional to the rate of change of flux. Fleming's Right-Hand Rule: Stretch the thumb, forefinger, and middle finger of the right hand perpendicular to each other. Forefinger represents magnetic field, thumb represents direction of motion, then middle finger shows the direction of induced current."
+          },
+          {
+            "number": 10,
+            "text": "An electric heater of resistance 8 Ohms draws 15A from the service mains for 2 hours. (a) Calculate the rate at which heat is developed in the heater. (b) Calculate the total electrical energy consumed in Joules and kWh.",
+            "difficulty": "Hard",
+            "marks": 5,
+            "answer": "(a) Rate of heat development is Power P = I²R = (15)² * 8 = 225 * 8 = 1800 J/s (Watts). (b) Energy = Power * Time = 1800W * (2 * 3600s) = 1800 * 7200 = 12,960,000 Joules (or 12.96 MJ). In kWh: E = P * t = (1.8 kW) * (2 hours) = 3.6 kWh."
+          }
+        ]
+      }
+    ],
+    "generatedAt": "2026-05-27T11:05:00.000Z"
+  },
+  {
+    "_id": "paper-laws-of-motion",
+    "assignmentId": "assign-laws-of-motion",
+    "school": "Delhi Public School, Sector-4, Bokaro",
+    "subject": "Physics",
+    "className": "9th",
+    "timeAllowed": "30 minutes",
+    "totalMarks": 5,
+    "sections": [
+      {
+        "title": "Section A",
+        "instruction": "Choose the correct option. Each question carries 1 mark.",
+        "questionType": "Multiple Choice Questions",
+        "questions": [
+          {
+            "number": 1,
+            "text": "Which of the following is Newton's First Law of Motion also known as?\n(a) Law of Inertia\n(b) Law of Force\n(c) Law of Action-Reaction\n(d) Law of Momentum",
+            "difficulty": "Easy",
+            "marks": 1,
+            "answer": "(a) Law of Inertia. Inertia is the inherent tendency of an object to resist any change in its state of rest or motion."
+          },
+          {
+            "number": 2,
+            "text": "A passenger in a moving bus is thrown forward when the bus suddenly stops. This is due to:\n(a) Inertia of rest\n(b) Inertia of motion\n(c) Centrifugal force\n(d) Gravity",
+            "difficulty": "Easy",
+            "marks": 1,
+            "answer": "(b) Inertia of motion. The lower body comes to rest with the bus while the upper body continues moving forward due to inertia."
+          },
+          {
+            "number": 3,
+            "text": "What is the relation between force (F), mass (m), and acceleration (a)?\n(a) F = m / a\n(b) F = a / m\n(c) F = m * a\n(d) F = m + a",
+            "difficulty": "Easy",
+            "marks": 1,
+            "answer": "(c) F = m * a. Derived from Newton's second law of motion (Force equals mass times acceleration)."
+          },
+          {
+            "number": 4,
+            "text": "An object of mass 2 kg accelerates at 5 m/s². What is the net force acting on it?\n(a) 10 N\n(b) 2.5 N\n(c) 7 N\n(d) 0.4 N",
+            "difficulty": "Moderate",
+            "marks": 1,
+            "answer": "(a) 10 N. Force F = mass * acceleration = 2 kg * 5 m/s² = 10 Newtons."
+          },
+          {
+            "number": 5,
+            "text": "Newton's Third Law states that Action and Reaction forces act on:\n(a) The same body\n(b) Different bodies in opposite directions\n(c) Different bodies in the same direction\n(d) None of the above",
+            "difficulty": "Moderate",
+            "marks": 1,
+            "answer": "(b) Different bodies in opposite directions. Forces always occur in equal and opposite pairs acting on separate objects."
+          }
+        ]
+      }
+    ],
+    "generatedAt": "2026-05-27T11:32:00.000Z"
+  }
+]

@@ -1,0 +1,51 @@
+[
+  {
+    "_id": "assign-physics-final",
+    "title": "Class 10 Physics Final Examination",
+    "subject": "Physics",
+    "className": "10th",
+    "school": "Delhi Public School, Sector-4, Bokaro",
+    "dueDate": "2026-06-15T00:00:00.000Z",
+    "questionTypes": [
+      { "type": "Multiple Choice Questions", "count": 5, "marks": 1 },
+      { "type": "Short Answer Questions", "count": 3, "marks": 3 },
+      { "type": "Long Answer Questions", "count": 2, "marks": 5 }
+    ],
+    "additionalInstructions": "Provide diagrams where necessary. Standard gravitational acceleration g = 9.8 m/s².",
+    "status": "done",
+    "jobId": "direct-assign-physics-final-12345",
+    "createdAt": "2026-05-27T11:00:00.000Z",
+    "updatedAt": "2026-05-27T11:05:00.000Z"
+  },
+  {
+    "_id": "assign-laws-of-motion",
+    "title": "Unit Test 1: Laws of Motion",
+    "subject": "Physics",
+    "className": "9th",
+    "school": "Delhi Public School, Sector-4, Bokaro",
+    "dueDate": "2026-06-05T00:00:00.000Z",
+    "questionTypes": [
+      { "type": "Multiple Choice Questions", "count": 5, "marks": 1 }
+    ],
+    "additionalInstructions": "Answer all questions. Rough work must be done on the sheet provided.",
+    "status": "done",
+    "jobId": "direct-assign-laws-of-motion-12345",
+    "createdAt": "2026-05-27T11:30:00.000Z",
+    "updatedAt": "2026-05-27T11:32:00.000Z"
+  },
+  {
+    "_id": "assign-cell-biology",
+    "title": "Structure and Functions of Cell",
+    "subject": "Biology",
+    "className": "8th",
+    "school": "Delhi Public School, Sector-4, Bokaro",
+    "dueDate": "2026-06-10T00:00:00.000Z",
+    "questionTypes": [
+      { "type": "Short Answer Questions", "count": 4, "marks": 2 }
+    ],
+    "additionalInstructions": "Describe differences clearly using bullet points.",
+    "status": "pending",
+    "createdAt": "2026-05-27T12:00:00.000Z",
+    "updatedAt": "2026-05-27T12:00:00.000Z"
+  }
+]

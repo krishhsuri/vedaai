@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+:root {
+  --brand-orange: #F97316;
+  --brand-orange-dark: #EA580C;
+  --brand-orange-light: #FED7AA;
+  --sidebar-width: 260px;
+  --topbar-height: 60px;
+  --bg-main: #F4F4F5;
+  --bg-white: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --border: #E4E4E7;
+  --text-primary: #18181B;
+  --text-secondary: #71717A;
+  --text-muted: #A1A1AA;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg-main);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  height: 100%;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #D4D4D8; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #A1A1AA; }
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes progressBar {
+  from { width: 0%; }
+  to { width: var(--progress); }
+}
+
+.animate-fade-in { animation: fadeIn 0.35s ease both; }
+.animate-slide-in { animation: slideIn 0.3s ease both; }
+.animate-pulse-soft { animation: pulse-soft 1.8s ease infinite; }
+
+/* Spinner */
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #E4E4E7;
+  border-top-color: var(--brand-orange);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+/* Difficulty badges */
+.badge-easy {
+  background: #DCFCE7;
+  color: #16A34A;
+  border: 1px solid #BBF7D0;
+}
+.badge-moderate {
+  background: #FEF9C3;
+  color: #CA8A04;
+  border: 1px solid #FEF08A;
+}
+.badge-hard {
+  background: #FEE2E2;
+  color: #DC2626;
+  border: 1px solid #FECACA;
+}
+
+/* Print styles for question paper */
+@media print {
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  body { background: white; }
+  .question-paper { box-shadow: none; border: none; }
+}
+
+/* Responsive desktop/mobile helper classes */
+@media (max-width: 767px) {
+  body {
+    background-color: #D6D6D6 !important;
+  }
+  
+  .desktop-topbar {
+    display: none !important;
+  }
+  
+  /* Make page containers fill mobile screen */
+  .mobile-full-width {
+    padding: 16px 12px !important;
+  }
+
+  .question-paper {
+    padding: 24px 16px !important;
+    border-radius: 12px !important;
+  }
+}

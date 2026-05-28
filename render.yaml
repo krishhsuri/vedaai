@@ -1,0 +1,20 @@
+services:
+  # VedaAI Express Backend
+  - type: web
+    name: vedaai-backend
+    env: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false # Provide your MongoDB Atlas Connection String
+      - key: GEMINI_API_KEY
+        sync: false # Provide your Gemini API Key
+      - key: FRONTEND_URL
+        sync: false # Provide your Vercel Frontend URL (e.g. https://vedaai-frontend.vercel.app)

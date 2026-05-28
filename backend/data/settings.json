@@ -1,0 +1,14 @@
+{
+  "name": "John Doe",
+  "email": "john.doe@dps.edu.in",
+  "school": "Delhi Public School, Sector-4, Bokaro",
+  "designation": "Senior Teacher",
+  "subjects": [
+    "Physics",
+    "Mathematics"
+  ],
+  "defaultClass": "10th",
+  "theme": "light",
+  "emailNotifications": true,
+  "autoSave": true
+}

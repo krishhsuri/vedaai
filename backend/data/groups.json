@@ -1,0 +1,33 @@
+[
+  {
+    "_id": "group-physics-10a",
+    "name": "Class 10 - Physics",
+    "subject": "Physics",
+    "className": "10th",
+    "school": "Delhi Public School, Sector-4, Bokaro",
+    "students": [
+      { "name": "Aarav Mehta", "rollNumber": "10A-01" },
+      { "name": "Diya Sharma", "rollNumber": "10A-05" },
+      { "name": "Kabir Singh", "rollNumber": "10A-12" },
+      { "name": "Ananya Roy", "rollNumber": "10A-18" },
+      { "name": "Rohan Das", "rollNumber": "10A-24" }
+    ],
+    "createdAt": "2026-05-27T10:00:00.000Z",
+    "updatedAt": "2026-05-27T10:00:00.000Z"
+  },
+  {
+    "_id": "group-science-9b",
+    "name": "Class 9 - Science",
+    "subject": "Science",
+    "className": "9th",
+    "school": "Delhi Public School, Sector-4, Bokaro",
+    "students": [
+      { "name": "Ishaan Verma", "rollNumber": "9B-03" },
+      { "name": "Meera Joshi", "rollNumber": "9B-09" },
+      { "name": "Rahul Nair", "rollNumber": "9B-15" },
+      { "name": "Sanya Gupta", "rollNumber": "9B-21" }
+    ],
+    "createdAt": "2026-05-27T10:15:00.000Z",
+    "updatedAt": "2026-05-27T10:15:00.000Z"
+  }
+]
