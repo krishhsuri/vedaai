@@ -1,122 +1,175 @@
-# VedaAI – AI Assessment Creator
+# VedaAI — AI-Powered Assessment Generator
 
-> Full-stack AI-powered question paper generator for teachers. Built with Next.js, Express, MongoDB, Redis, BullMQ, and Google Gemini.
-
-![VedaAI Banner](./docs/banner.png)
-
-## 🏗️ Architecture Overview
-
-```
-┌─────────────────────────────────────────────────────┐
-│                  FRONTEND (Next.js 14)               │
-│  /assignments   →  List all assignments              │
-│  /assignments/create  →  Create form                 │
-│  /assignments/[id]    →  AI-generated paper          │
-│  State: Zustand | WebSocket: real-time updates       │
-└────────────────────┬────────────────────────────────┘
-                     │  HTTP + WebSocket
-┌────────────────────▼────────────────────────────────┐
-│             BACKEND (Express + TypeScript)            │
-│  REST API: /api/assignments, /api/jobs               │
-│  WebSocket Server (ws) – per-assignment channels     │
-└────────┬──────────────┬──────────────┬──────────────┘
-         │              │              │
-    MongoDB           Redis         BullMQ
-  (Mongoose)        (ioredis)     (job queue)
-  Assignments       Caching       Generation
-  Papers            Job state     jobs
-         │                             │
-         └─────────── Worker ──────────┘
-                   (AI Generation)
-                        │
-               Google Gemini 1.5 Flash
-               (structured JSON output)
-```
-
-### Key Design Decisions
-
-- **Structured AI output**: Gemini is called with a strict JSON schema — we never render raw LLM text
-- **BullMQ worker**: Jobs process in the background; supports retries (3x exponential backoff)
-- **WebSocket channels**: Each assignment has its own subscriber set; clients receive live progress
-- **Redis caching**: Assignment list and individual papers cached for 24 hours; invalidated on write
-- **No raw HTML print for PDF**: Puppeteer renders a clean HTML template to PDF
+> Helping teachers reclaim their time. VedaAI generates structured, curriculum-aligned question papers in seconds using Google Gemini — complete with an answer key, difficulty tagging, and PDF export.
 
 ---
 
-## 🚀 Quick Start
+## The Problem
+
+Creating a quality question paper takes a teacher anywhere from 1–3 hours. They need to balance difficulty, cover the syllabus, write clear questions, and prepare a separate answer key. This is repetitive, manual work — and it happens every single week.
+
+VedaAI eliminates that. A teacher fills out a short form, clicks **Generate**, and gets a complete, print-ready paper with an answer key in under a minute.
+
+---
+
+## What It Does
+
+- **AI-Generated Papers** — Powered by Gemini 1.5 Flash with a strict JSON schema. The output is never raw LLM text — it's always a typed, validated data structure.
+- **Multi-Section Papers** — Section A (MCQs), Section B (Short Answer), Section C (Long Answer), fully configurable.
+- **Difficulty Tagging** — Every question is tagged Easy / Moderate / Hard, distributed at a ~30/50/20 ratio.
+- **Complete Answer Key** — Generated alongside the paper, not as an afterthought.
+- **Real-Time Progress** — WebSocket channels push live status updates (0% → 100%) to the UI as the job runs in the background.
+- **PDF Export** — Puppeteer renders a clean, formatted PDF — not a browser print hack.
+- **File Upload** — Teachers can attach syllabus PDFs or notes to influence the generation.
+- **Regenerate** — One click to get a fresh paper on the same topic.
+
+---
+
+## Technical Architecture
+
+```
+┌─────────────────────────────────────────────────┐
+│              FRONTEND  (Next.js 14)              │
+│  /assignments        → Assignment list           │
+│  /assignments/create → Create & configure        │
+│  /assignments/[id]   → Live progress + output   │
+│                                                  │
+│  State: Zustand  |  Realtime: WebSocket hook     │
+└────────────────────┬────────────────────────────┘
+                     │  HTTP + WebSocket
+┌────────────────────▼────────────────────────────┐
+│           BACKEND  (Express + TypeScript)        │
+│  REST API   — /api/assignments, /api/jobs        │
+│  WebSocket  — per-assignment subscriber rooms    │
+└──────────┬──────────────┬──────────┬────────────┘
+           │              │          │
+        MongoDB         Redis      BullMQ
+       (Mongoose)     (ioredis)  (job queue)
+      Assignments      Caching    Generation
+        Papers        Job state     jobs
+           │                         │
+           └────────── Worker ────────┘
+                    (background)
+                         │
+              Google Gemini 1.5 Flash
+              (structured JSON output
+               with schema enforcement)
+```
+
+### Key Engineering Decisions
+
+| Decision | Rationale |
+|---|---|
+| **Structured AI output with a response schema** | Gemini is called with a strict `responseSchema`. We parse typed objects, never raw text — making the output predictable and safe to render. |
+| **BullMQ background jobs** | AI generation can take 5–15 seconds. Offloading to a queue with 3x exponential backoff means the API stays responsive and failures are handled gracefully. |
+| **WebSocket rooms per assignment** | Each assignment gets its own subscriber set. Progress events are broadcast only to clients watching that specific paper — no polling, no wasted bandwidth. |
+| **Redis caching** | Assignment lists and generated papers are cached for 24 hours with explicit cache invalidation on writes, keeping database reads near-zero for repeat views. |
+| **Puppeteer PDF** | Browser `window.print()` produces inconsistent results across devices. Puppeteer renders a controlled HTML template server-side, guaranteeing consistent PDF output every time. |
+| **Graceful degradation** | If Redis is offline, jobs execute directly (no queue). If the Gemini API key is missing, a high-quality mock generator kicks in. The app never hard-crashes. |
+
+---
+
+## Project Structure
+
+```
+VedaAI/
+├── backend/
+│   └── src/
+│       ├── index.ts                  # Express + WebSocket server entry
+│       ├── lib/
+│       │   ├── mongodb.ts            # Mongoose connection + retry
+│       │   ├── redis.ts              # ioredis client
+│       │   └── websocket.ts          # WS server + broadcast helpers
+│       ├── models/
+│       │   ├── Assignment.ts         # Assignment schema + types
+│       │   └── GeneratedPaper.ts     # Generated paper schema + types
+│       ├── queues/
+│       │   └── generationQueue.ts    # BullMQ queue definition
+│       ├── routes/
+│       │   ├── assignments.ts        # CRUD + regenerate endpoints
+│       │   ├── jobs.ts               # Job status polling
+│       │   └── pdf.ts                # Puppeteer PDF export
+│       ├── services/
+│       │   ├── aiService.ts          # Gemini prompt engineering + schema parsing
+│       │   └── cacheService.ts       # Redis get/set/invalidate helpers
+│       └── workers/
+│           └── generationWorker.ts   # BullMQ worker (concurrency: 3)
+│
+└── frontend/
+    └── src/
+        ├── app/
+        │   ├── assignments/page.tsx        # Assignment list
+        │   ├── assignments/create/page.tsx # Create form
+        │   └── assignments/[id]/page.tsx   # Paper output + live progress
+        ├── components/
+        │   ├── layout/                     # Sidebar, Topbar, MobileNav
+        │   ├── assignments/                # Cards, form, file upload, question config
+        │   └── output/                     # Paper renderer, sections, difficulty badges
+        ├── hooks/
+        │   └── useWebSocket.ts             # WS hook with auto-reconnect + exponential backoff
+        ├── lib/api.ts                      # Typed fetch wrapper
+        ├── store/assignmentStore.ts        # Zustand global store
+        └── types/index.ts                  # Shared TypeScript types
+```
+
+---
+
+## Running Locally
 
 ### Prerequisites
 
 - Node.js 18+
-- MongoDB (local or Atlas)
-- Redis (local or Upstash)
+- MongoDB (local or [MongoDB Atlas](https://cloud.mongodb.com) — free tier)
+- Redis (Docker or [Upstash](https://upstash.com) — free tier)
 - Google Gemini API key (free at [aistudio.google.com](https://aistudio.google.com/app/apikey))
 
-### Option A: Local Redis (Docker)
-
-```bash
-docker run -d -p 6379:6379 redis:alpine
-```
-
-### Option B: Upstash (no Docker needed)
-
-Sign up free at [upstash.com](https://upstash.com) → create Redis database → copy the `REDIS_URL`.
-
----
-
-### 1. Clone & Setup Backend
+### 1. Backend
 
 ```bash
 cd backend
 npm install
-
-# Copy and fill in your values
 cp .env.example .env
-# Edit .env: set MONGODB_URI, REDIS_URL, GEMINI_API_KEY
-
+# Fill in MONGODB_URI, REDIS_URL, GEMINI_API_KEY in .env
 npm run dev
-# Server: http://localhost:4000
-# WebSocket: ws://localhost:4000
+# API server: http://localhost:4000
 ```
 
-### 2. Setup Frontend
+### 2. Frontend
 
 ```bash
 cd frontend
 npm install
-
-# Already has .env.local with localhost defaults
 npm run dev
 # App: http://localhost:3000
 ```
 
 ---
 
-## ⚙️ Environment Variables
+## Environment Variables
 
-### Backend (`backend/.env`)
+### `backend/.env`
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `PORT` | Server port | `4000` |
-| `MONGODB_URI` | MongoDB connection string | `mongodb://localhost:27017/vedaai` |
-| `REDIS_URL` | Redis connection URL | `redis://localhost:6379` |
-| `GEMINI_API_KEY` | Google Gemini API key | **Required** |
-| `FRONTEND_URL` | Frontend origin for CORS | `http://localhost:3000` |
+| Variable | Description | Required |
+|---|---|---|
+| `PORT` | Server port (default `4000`) | No |
+| `MONGODB_URI` | MongoDB connection string | **Yes** |
+| `REDIS_URL` | Redis connection URL | **Yes** |
+| `GEMINI_API_KEY` | Google Gemini API key | **Yes** |
+| `FRONTEND_URL` | Frontend origin for CORS | No (defaults to `localhost:3000`) |
 
-### Frontend (`frontend/.env.local`)
+### `frontend/.env.local`
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `NEXT_PUBLIC_API_URL` | Backend API URL | `http://localhost:4000` |
-| `NEXT_PUBLIC_WS_URL` | WebSocket URL | `ws://localhost:4000` |
+| Variable | Description |
+|---|---|
+| `NEXT_PUBLIC_API_URL` | Backend API URL |
+| `NEXT_PUBLIC_WS_URL` | WebSocket URL (`ws://` or `wss://`) |
 
 ---
 
-## 🔌 API Reference
+## API Reference
 
 | Method | Endpoint | Description |
-|--------|----------|-------------|
+|---|---|---|
 | `GET` | `/api/assignments` | List all assignments |
 | `POST` | `/api/assignments` | Create assignment (multipart/form-data) |
 | `GET` | `/api/assignments/:id` | Get assignment + generated paper |
@@ -128,139 +181,66 @@ npm run dev
 
 ### WebSocket Events (server → client)
 
+Clients subscribe by sending `{ "type": "subscribe", "assignmentId": "<id>" }` after connecting.
+
 | Event | Payload | Description |
-|-------|---------|-------------|
+|---|---|---|
 | `subscribed` | `{ assignmentId }` | Subscription confirmed |
-| `job:processing` | `{ assignmentId, message, progress }` | Worker started |
-| `job:progress` | `{ assignmentId, message, progress }` | Progress update |
-| `job:complete` | `{ assignmentId, message, progress: 100 }` | Paper ready |
+| `job:processing` | `{ assignmentId, message, progress: 10 }` | Worker picked up the job |
+| `job:progress` | `{ assignmentId, message, progress }` | Incremental progress update |
+| `job:complete` | `{ assignmentId, message, progress: 100 }` | Paper is ready |
 | `job:error` | `{ assignmentId, message }` | Generation failed |
 
-**Client subscribes** by sending: `{ "type": "subscribe", "assignmentId": "<id>" }`
+---
+
+## Deployment
+
+The project is designed to deploy for free on **Render** (backend) and **Vercel** (frontend).
+
+### Backend → Render
+
+A `render.yaml` Blueprint is included at the root. Render will auto-detect it.
+
+1. Push code to GitHub.
+2. Go to [Render](https://render.com) → **Blueprints** → **New Blueprint Instance**.
+3. Connect your repository.
+4. Set the required environment variables (`MONGODB_URI`, `GEMINI_API_KEY`, `FRONTEND_URL`).
+5. Deploy. Copy the generated URL (e.g. `https://vedaai-backend.onrender.com`).
+
+### Frontend → Vercel
+
+1. Go to [Vercel](https://vercel.com) → **Add New Project** → Select your repository.
+2. Set **Root Directory** to `frontend`.
+3. Add environment variables:
+   - `NEXT_PUBLIC_API_URL` → your Render backend URL
+   - `NEXT_PUBLIC_WS_URL` → same URL with `https://` replaced by `wss://`
+4. Deploy. Copy your Vercel URL and add it as `FRONTEND_URL` in your Render environment variables.
 
 ---
 
-## 📁 Project Structure
+## Feature Checklist
 
-```
-VedaAI/
-├── backend/
-│   └── src/
-│       ├── index.ts              # Express + WS server entry
-│       ├── lib/
-│       │   ├── mongodb.ts        # Mongoose connection
-│       │   ├── redis.ts          # ioredis client
-│       │   └── websocket.ts      # WS server + broadcast
-│       ├── models/
-│       │   ├── Assignment.ts     # Assignment schema
-│       │   └── GeneratedPaper.ts # Generated paper schema
-│       ├── queues/
-│       │   └── generationQueue.ts # BullMQ queue definition
-│       ├── routes/
-│       │   ├── assignments.ts    # CRUD + regenerate
-│       │   ├── jobs.ts           # Job status
-│       │   └── pdf.ts            # Puppeteer PDF export
-│       ├── services/
-│       │   ├── aiService.ts      # Gemini prompt + parse
-│       │   └── cacheService.ts   # Redis get/set helpers
-│       └── workers/
-│           └── generationWorker.ts # BullMQ worker
-│
-└── frontend/
-    └── src/
-        ├── app/
-        │   ├── assignments/
-        │   │   ├── page.tsx        # List page
-        │   │   ├── create/page.tsx # Create form
-        │   │   └── [id]/page.tsx   # Output page
-        │   ├── layout.tsx
-        │   └── globals.css
-        ├── components/
-        │   ├── layout/             # Sidebar, Topbar
-        │   ├── assignments/        # Cards, form, file upload
-        │   └── output/             # Paper, sections, badges
-        ├── hooks/
-        │   └── useWebSocket.ts     # WS hook with auto-reconnect
-        ├── lib/api.ts              # Fetch wrapper
-        ├── store/
-        │   └── assignmentStore.ts  # Zustand global store
-        └── types/index.ts          # Shared TypeScript types
-```
+- [x] AI-generated question papers (Gemini 1.5 Flash, structured JSON output)
+- [x] Multi-section paper configuration (question type, count, marks per question)
+- [x] Difficulty tagging per question (Easy / Moderate / Hard)
+- [x] Complete answer key generated alongside questions
+- [x] Real-time progress bar via WebSocket (no polling)
+- [x] PDF download via Puppeteer
+- [x] Regenerate button
+- [x] File upload (attach reference material)
+- [x] Background job processing with BullMQ + 3x retry
+- [x] Redis caching with cache invalidation on writes
+- [x] Full form validation (no empty or negative values)
+- [x] Mobile-responsive layout
+- [x] Graceful degradation (works without Redis or Gemini key)
 
 ---
 
-## 🧪 Testing the Flow
-
-1. Open `http://localhost:3000`
-2. Click **"Create Your First Assignment"**
-3. Fill in: Title, Subject, Class (e.g. "Quiz on Electricity", "Physics", "8th")
-4. Add/configure question types and marks
-5. Click **"Generate Paper"**
-6. Watch real-time progress bar via WebSocket
-7. View the structured question paper
-8. Download as PDF or click **Regenerate**
-
----
-
-## 🚢 Deployment & Direct Hosting
-
-To deploy the full-stack app directly to production, follow these standard steps to host both frontend and backend for free:
-
-### 1. Backend Deployment (Render)
-
-We have included a `render.yaml` Blueprint file at the root. Render will read this and set up the service automatically:
-
-1. Push the code to your GitHub Repository.
-2. Sign in to [Render](https://render.com).
-3. Go to **Blueprints** → Click **New Blueprint Instance**.
-4. Connect your GitHub repository.
-5. Render will automatically detect the backend service configuration from `render.yaml`.
-6. Fill in the required environment variables:
-   - `MONGODB_URI`: Your MongoDB Atlas connection string (or use our file-based fallback database automatically if left blank).
-   - `GEMINI_API_KEY`: Your Gemini API key.
-   - `FRONTEND_URL`: The URL of your Vercel frontend (you can update this after deploying the frontend).
-7. Click **Deploy**. Copy the generated backend URL (e.g., `https://vedaai-backend.onrender.com`).
-
----
-
-### 2. Frontend Deployment (Vercel)
-
-Next.js monorepos deploy seamlessly on Vercel:
-
-1. Sign in to [Vercel](https://vercel.com).
-2. Click **Add New** → **Project** → Select your GitHub repository.
-3. In the project setup:
-   - **Framework Preset**: Next.js
-   - **Root Directory**: Click Edit and select `frontend`.
-4. Expand **Environment Variables** and add:
-   - `NEXT_PUBLIC_API_URL`: Your Render backend URL (e.g. `https://vedaai-backend.onrender.com`).
-   - `NEXT_PUBLIC_WS_URL`: Your Render WebSocket URL (replace `https://` with `wss://`, e.g. `wss://vedaai-backend.onrender.com`).
-5. Click **Deploy**. Copy your production frontend URL (e.g. `https://vedaai-frontend.vercel.app`) and add it as the `FRONTEND_URL` in the Render environment variables.
-
----
-
-## 🔑 Getting a Gemini API Key
+## Getting a Gemini API Key
 
 1. Go to [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey)
 2. Sign in with Google
 3. Click **"Create API Key"**
-4. Copy and paste into `backend/.env` as `GEMINI_API_KEY`
+4. Paste it into `backend/.env` as `GEMINI_API_KEY`
 
-Free tier: 60 requests/minute, 1500 requests/day — more than enough for development and demos.
-
----
-
-## ✨ Features
-
-- ✅ Pixel-perfect Figma implementation (all 4 screens)
-- ✅ Multi-section question papers (Section A, B, C...)
-- ✅ Difficulty tagging (Easy / Moderate / Hard) with color badges
-- ✅ Complete answer key generated alongside questions
-- ✅ Real-time generation progress via WebSocket
-- ✅ PDF download (Puppeteer — clean formatting, not raw HTML print)
-- ✅ Regenerate button
-- ✅ Form validation (no empty/negative values)
-- ✅ Redis caching with cache invalidation
-- ✅ BullMQ background jobs with 3x retry
-- ✅ File upload support
-- ✅ Mobile responsive layout
+Free tier: 60 requests/minute · 1,500 requests/day — more than enough for development and demos.
